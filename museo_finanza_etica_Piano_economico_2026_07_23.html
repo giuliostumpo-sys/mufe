@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piano Economico 2027–2031 · Museo della Finanza Etica</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap');
+
+  :root {
+    --blu:        #003366;
+    --blu-med:    #004c99;
+    --blu-light:  #0066cc;
+    --blu-pale:   #e0ebf7;
+    --blu-pale2:  #b8d4ee;
+    --giallo:     #f5c800;
+    --giallo-med: #e6b800;
+    --giallo-pale:#fff9d6;
+    --rosso:      #c0392b;
+    --grigio-scuro:#1e2a38;
+    --grigio-med: #4a5a6b;
+    --grigio-light:#f2f4f7;
+    --bianco:     #ffffff;
+    --bordo:      #d0dcea;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: var(--grigio-light);
+    color: var(--grigio-scuro);
+    font-size: 14px;
+  }
+
+  header {
+    background: var(--blu);
+    color: var(--bianco);
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 70px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,.3);
+  }
+
+  .logo-area { display: flex; align-items: center; gap: 14px; }
+
+  .logo-mark {
+    width: 42px; height: 42px;
+    background: var(--giallo);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; font-weight: 800; color: var(--blu);
+    flex-shrink: 0;
+    letter-spacing: -.02em;
+  }
+
+  .logo-text .nome { font-size: 15px; font-weight: 700; letter-spacing: .02em; line-height: 1.3; }
+  .logo-text .sub  { font-size: 11px; font-weight: 300; opacity: .75; letter-spacing: .06em; text-transform: uppercase; }
+
+  .header-meta { font-size: 11px; font-weight: 300; opacity: .7; text-align: right; letter-spacing: .05em; text-transform: uppercase; }
+
+  .tabs {
+    background: var(--bianco);
+    border-bottom: 2px solid var(--bordo);
+    display: flex;
+    padding: 0 40px;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    padding: 14px 22px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: .07em; text-transform: uppercase;
+    background: none; border: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    cursor: pointer; color: var(--grigio-med);
+    white-space: nowrap;
+    transition: color .2s, border-color .2s;
+  }
+
+  .tab-btn:hover  { color: var(--blu-med); }
+  .tab-btn.active { color: var(--blu); border-bottom-color: var(--giallo); }
+
+  main { padding: 32px 40px 60px; max-width: 1400px; margin: 0 auto; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .year-bar {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 28px; flex-wrap: wrap;
+  }
+
+  .year-bar span {
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .09em;
+    color: var(--grigio-med); margin-right: 4px;
+  }
+
+  .yr-btn {
+    padding: 6px 18px;
+    border: 1.5px solid var(--blu);
+    border-radius: 20px;
+    background: none; color: var(--blu);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all .2s;
+  }
+
+  .yr-btn:hover  { background: var(--blu-pale); }
+  .yr-btn.active { background: var(--blu); color: var(--bianco); }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 16px; margin-bottom: 28px;
+  }
+
+  .kpi-card {
+    background: var(--bianco);
+    border-radius: 8px; padding: 20px 18px 16px;
+    border-left: 4px solid var(--blu-light);
+    box-shadow: 0 1px 6px rgba(0,0,0,.07);
+  }
+
+  .kpi-card.accent { border-left-color: var(--giallo-med); }
+  .kpi-card.warn   { border-left-color: var(--rosso); }
+  .kpi-card.dark   { background: var(--blu); color: var(--bianco); border-left-color: var(--giallo); }
+
+  .kpi-label {
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .1em;
+    color: var(--grigio-med); margin-bottom: 8px;
+  }
+
+  .kpi-card.dark .kpi-label { color: rgba(255,255,255,.6); }
+
+  .kpi-value {
+    font-size: 24px; font-weight: 800;
+    letter-spacing: -.01em; color: var(--grigio-scuro); line-height: 1;
+  }
+
+  .kpi-card.dark .kpi-value { color: var(--bianco); }
+  .kpi-card.warn .kpi-value { color: var(--rosso); }
+
+  .kpi-sub { font-size: 11px; font-weight: 400; color: var(--grigio-med); margin-top: 5px; }
+  .kpi-card.dark .kpi-sub { color: rgba(255,255,255,.5); }
+
+  .kpi-delta { font-size: 11px; font-weight: 700; margin-top: 4px; }
+  .delta-pos { color: #2a7a50; }
+  .delta-neg { color: var(--rosso); }
+
+  .chart-row { display: grid; gap: 18px; margin-bottom: 20px; }
+  .chart-row.cols-2 { grid-template-columns: 1fr 1fr; }
+  .chart-row.cols-3 { grid-template-columns: 2fr 1fr 1fr; }
+  .chart-row.cols-1 { grid-template-columns: 1fr; }
+
+  .chart-card {
+    background: var(--bianco); border-radius: 8px;
+    padding: 22px 22px 18px;
+    box-shadow: 0 1px 6px rgba(0,0,0,.07);
+  }
+
+  .chart-title {
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .09em;
+    color: var(--blu); margin-bottom: 3px;
+  }
+
+  .chart-sub { font-size: 11px; color: var(--grigio-med); margin-bottom: 16px; }
+
+  .table-card {
+    background: var(--bianco); border-radius: 8px;
+    padding: 24px; box-shadow: 0 1px 6px rgba(0,0,0,.07);
+    margin-bottom: 24px; overflow-x: auto;
+  }
+
+  table.ce { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+
+  table.ce thead th {
+    text-align: right; padding: 9px 14px;
+    background: var(--blu); color: var(--bianco);
+    font-size: 11px; font-weight: 700;
+    letter-spacing: .06em; text-transform: uppercase;
+  }
+
+  table.ce thead th:first-child { text-align: left; border-radius: 6px 0 0 0; min-width: 290px; }
+  table.ce thead th:last-child  { border-radius: 0 6px 0 0; }
+  table.ce tbody tr:hover { background: var(--blu-pale); }
+  table.ce td { padding: 7px 14px; text-align: right; border-bottom: 1px solid var(--bordo); color: var(--grigio-med); }
+  table.ce td:first-child { text-align: left; color: var(--grigio-scuro); }
+  table.ce tr.lvl1 td { font-weight: 700; color: var(--blu); background: var(--blu-pale); font-size: 13px; }
+  table.ce tr.lvl2 td { font-weight: 600; color: var(--grigio-scuro); background: var(--grigio-light); }
+  table.ce tr.total td { font-weight: 800; font-size: 13px; color: var(--bianco); background: var(--blu); border: none; }
+  .neg { color: var(--rosso) !important; }
+
+  /* ── PIVOT TABLE ── */
+  .pivot-toolbar {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 16px; flex-wrap: wrap;
+  }
+
+  .pivot-toolbar span {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--grigio-med);
+  }
+
+  .pivot-btn {
+    padding: 5px 14px;
+    border: 1.5px solid var(--blu);
+    border-radius: 16px; background: none;
+    color: var(--blu); font-family: 'Montserrat', sans-serif;
+    font-size: 11px; font-weight: 700; cursor: pointer;
+    transition: all .15s;
+  }
+
+  .pivot-btn:hover { background: var(--blu-pale); }
+  .pivot-btn.active { background: var(--blu); color: var(--bianco); }
+
+  table.ce tbody tr { transition: background .1s; }
+  table.ce tbody tr.hidden { display: none; }
+
+  table.ce tr.lvl0 td { font-weight: 800; font-size: 13px; color: var(--blu); background: var(--blu-pale); }
+  table.ce tr.lvl1 td { font-weight: 700; font-size: 12.5px; color: var(--grigio-scuro); background: #eaf1f9; }
+  table.ce tr.lvl2 td { font-weight: 600; font-size: 12px; color: var(--grigio-med); background: var(--grigio-light); }
+  table.ce tr.lvl3 td { font-weight: 400; font-size: 11.5px; color: var(--grigio-med); background: var(--bianco); }
+
+  table.ce tr.lvl0 td:first-child,
+  table.ce tr.lvl1 td:first-child,
+  table.ce tr.lvl2 td:first-child,
+  table.ce tr.lvl3 td:first-child { text-align: left; }
+
+  .toggle-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 4px;
+    background: var(--blu); color: var(--bianco);
+    font-size: 12px; font-weight: 800; line-height: 1;
+    margin-right: 6px; cursor: pointer; flex-shrink: 0;
+    border: none; font-family: 'Montserrat', sans-serif;
+    vertical-align: middle; transition: background .15s;
+    user-select: none;
+  }
+
+  .toggle-btn:hover { background: var(--blu-med); }
+  .toggle-btn.leaf { background: var(--bordo); color: var(--grigio-med); cursor: default; pointer-events: none; }
+
+  .row-label { display: flex; align-items: center; }
+
+  table.ce tr.lvl0 .toggle-btn { background: var(--blu); }
+  table.ce tr.lvl1 .toggle-btn { background: var(--blu-med); }
+  table.ce tr.lvl2 .toggle-btn { background: var(--blu-light); }
+
+  table.ce tr.subtotal td {
+    font-weight: 700; font-size: 12px;
+    color: var(--bianco); background: var(--blu-med);
+    border: none;
+  }
+
+  table.ce tr.total-row td {
+    font-weight: 800; font-size: 13px;
+    color: var(--bianco); background: var(--blu);
+    border: none;
+  }
+
+  table.ce tr.total-row td:first-child { border-radius: 0 0 0 6px; }
+  table.ce tr.total-row td:last-child  { border-radius: 0 0 6px 0; }
+
+  .ind-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px; margin-bottom: 24px;
+  }
+
+  .ind-card { background: var(--bianco); border-radius: 8px; padding: 20px; box-shadow: 0 1px 6px rgba(0,0,0,.07); }
+  .ind-name { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: var(--grigio-med); margin-bottom: 12px; }
+  .ind-bar-track { height: 8px; background: var(--bordo); border-radius: 4px; overflow: hidden; margin-bottom: 6px; }
+  .ind-bar-fill { height: 100%; border-radius: 4px; background: var(--blu-light); transition: width .6s ease; }
+  .ind-bar-fill.warn { background: var(--rosso); }
+  .ind-bar-fill.gold { background: var(--giallo-med); }
+  .ind-val { font-weight: 700; color: var(--grigio-scuro); }
+
+  footer {
+    background: var(--blu);
+    color: rgba(255,255,255,.55);
+    padding: 22px 40px;
+    font-size: 11px;
+    letter-spacing: .04em;
+    margin-top: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  footer strong { color: rgba(255,255,255,.85); }
+  footer a { color: var(--giallo); text-decoration: none; font-weight: 600; }
+  footer a:hover { text-decoration: underline; }
+
+  .footer-left  { line-height: 1.8; }
+  .footer-right { text-align: right; line-height: 1.8; }
+
+  @media (max-width: 900px) {
+    header, main, .tabs, footer { padding-left: 16px; padding-right: 16px; }
+    .chart-row.cols-2, .chart-row.cols-3 { grid-template-columns: 1fr; }
+    .footer-right { text-align: left; }
+  }
+
+  /* ── METODOLOGIA ── */
+  .metodo-hero {
+    background: var(--blu);
+    color: var(--bianco);
+    border-radius: 10px;
+    padding: 40px 48px 36px;
+    margin-bottom: 28px;
+  }
+
+  .metodo-hero-label {
+    font-size: 10px; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--giallo);
+    margin-bottom: 10px;
+  }
+
+  .metodo-hero-title {
+    font-size: 28px; font-weight: 800; letter-spacing: -.01em;
+    line-height: 1.2; margin-bottom: 8px;
+  }
+
+  .metodo-hero-sub {
+    font-size: 13px; font-weight: 300; opacity: .7; letter-spacing: .04em;
+  }
+
+  .metodo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .metodo-card {
+    background: var(--bianco);
+    border-radius: 8px;
+    padding: 22px 22px 20px;
+    box-shadow: 0 1px 6px rgba(0,0,0,.07);
+    display: flex; gap: 16px; align-items: flex-start;
+  }
+
+  .metodo-card-num {
+    font-size: 28px; font-weight: 800;
+    color: var(--giallo-med); line-height: 1;
+    flex-shrink: 0; width: 36px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metodo-card-body { flex: 1; }
+
+  .metodo-card-title {
+    font-size: 12px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .07em;
+    color: var(--blu); margin-bottom: 8px;
+  }
+
+  .metodo-card p {
+    font-size: 12.5px; line-height: 1.7;
+    color: var(--grigio-med); font-weight: 400;
+  }
+
+  .metodo-card strong { color: var(--grigio-scuro); font-weight: 700; }
+  .metodo-card em { color: var(--blu-med); font-style: italic; }
+
+  /* ── PLACEHOLDER ATTIVITA ── */
+  .placeholder-hero {
+    background: var(--bianco);
+    border-radius: 10px;
+    padding: 60px 40px;
+    text-align: center;
+    box-shadow: 0 1px 6px rgba(0,0,0,.07);
+    border: 2px dashed var(--bordo);
+  }
+
+  .placeholder-icon {
+    font-size: 40px; margin-bottom: 16px;
+    color: var(--giallo-med);
+  }
+
+  .placeholder-title {
+    font-size: 20px; font-weight: 800;
+    color: var(--blu); margin-bottom: 10px;
+  }
+
+  .placeholder-sub {
+    font-size: 13px; line-height: 1.7;
+    color: var(--grigio-med); max-width: 560px;
+    margin: 0 auto 28px;
+  }
+
+  .placeholder-chips {
+    display: flex; flex-wrap: wrap;
+    justify-content: center; gap: 8px;
+  }
+
+  .chip {
+    background: var(--blu-pale);
+    color: var(--blu);
+    font-size: 11px; font-weight: 600;
+    padding: 5px 14px; border-radius: 20px;
+    letter-spacing: .03em;
+  }
+
+
+  /* ── SEZIONI PERSONALE E ATTIVITÀ ── */
+  .sec-hero {
+    background: var(--blu);
+    color: var(--bianco);
+    border-radius: 10px;
+    padding: 28px 36px;
+    margin-bottom: 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    flex-wrap: wrap;
+  }
+  .sec-hero-title { font-size: 22px; font-weight: 800; letter-spacing:-.01em; }
+  .sec-hero-sub   { font-size: 12px; font-weight: 300; opacity:.7; margin-top:4px; letter-spacing:.04em; }
+  .sec-hero-kpis  { display:flex; gap:24px; flex-wrap:wrap; }
+  .sec-kpi        { text-align:center; }
+  .sec-kpi-val    { font-size:26px; font-weight:800; color:var(--giallo); line-height:1; }
+  .sec-kpi-lbl    { font-size:10px; font-weight:600; opacity:.7; text-transform:uppercase; letter-spacing:.08em; margin-top:4px; }
+
+  .fte-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+    gap:14px; margin-bottom:22px;
+  }
+  .fte-card {
+    background:var(--bianco); border-radius:8px; padding:18px 16px;
+    box-shadow:0 1px 6px rgba(0,0,0,.07);
+    border-top:3px solid var(--blu-light);
+  }
+  .fte-card.org { border-top-color: var(--blu); }
+  .fte-card.amm { border-top-color: var(--blu-med); }
+  .fte-card.cus { border-top-color: var(--giallo-med); }
+  .fte-card.tot { border-top-color: var(--grigio-scuro); background:var(--grigio-scuro); color:var(--bianco); }
+  .fte-role  { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--grigio-med); margin-bottom:8px; }
+  .fte-card.tot .fte-role { color:rgba(255,255,255,.6); }
+  .fte-years { display:flex; gap:8px; flex-wrap:wrap; }
+  .fte-yr    { text-align:center; min-width:38px; }
+  .fte-yr-val{ font-size:18px; font-weight:800; color:var(--blu); }
+  .fte-card.tot .fte-yr-val { color:var(--giallo); }
+  .fte-yr-lbl{ font-size:10px; color:var(--grigio-med); font-weight:600; }
+  .fte-card.tot .fte-yr-lbl { color:rgba(255,255,255,.5); }
+
+  .att-kpi-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+    gap:14px; margin-bottom:22px;
+  }
+  .att-kpi { background:var(--bianco); border-radius:8px; padding:18px 16px;
+    box-shadow:0 1px 6px rgba(0,0,0,.07); }
+  .att-kpi-lbl { font-size:10px; font-weight:700; text-transform:uppercase;
+    letter-spacing:.09em; color:var(--grigio-med); margin-bottom:6px; }
+  .att-kpi-vals { display:flex; gap:10px; flex-wrap:wrap; }
+  .att-kpi-yr   { text-align:center; }
+  .att-kpi-v    { font-size:16px; font-weight:800; color:var(--blu); line-height:1; }
+  .att-kpi-l    { font-size:10px; color:var(--grigio-med); font-weight:600; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-mark">mufe</div>
+    <div class="logo-text">
+      <div class="nome">Museo della Finanza Etica</div>
+      <div class="sub">Piano Economico 2027 – 2031</div>
+    </div>
+  </div>
+  <div class="header-meta">Documento di pianificazione<br>Versione 2.0 · Luglio 2026</div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('metodologia',this)">Metodologia</button>
+  <button class="tab-btn" onclick="showTab('ricavi',this)">Ricavi</button>
+  <button class="tab-btn" onclick="showTab('costi',this)">Costi</button>
+  <button class="tab-btn" onclick="showTab('indicatori',this)">Indicatori</button>
+  <button class="tab-btn" onclick="showTab('attivita',this)">Attività</button>
+  <button class="tab-btn" onclick="showTab('personale',this)">Personale</button>
+  <button class="tab-btn" onclick="showTab('conto',this)">Conto Economico</button>
+</div>
+
+<main>
+
+<!-- METODOLOGIA -->
+<section class="section active" id="sec-metodologia">
+  <div class="metodo-hero">
+    <div class="metodo-hero-label">Piano Economico Previsionale</div>
+    <h1 class="metodo-hero-title">Metodologia di costruzione</h1>
+    <p class="metodo-hero-sub">Museo della Finanza Etica &middot; 2027 &ndash; 2031</p>
+  </div>
+
+  <div class="metodo-grid">
+    <div class="metodo-card">
+      <div class="metodo-card-num">01</div>
+      <div class="metodo-card-body">
+        <div class="metodo-card-title">Orizzonte e struttura temporale</div>
+        <p>Il piano copre un quinquennio (2027&ndash;2031), aggiornamento del precedente piano 2026&ndash;2030 con lo scorrimento di un anno. La scelta di un orizzonte quinquennale risponde alla necessit&agrave; di valutare la sostenibilit&agrave; strutturale del Museo in una fase in cui le entrate proprie sono ancora in fase di consolidamento e la dipendenza dai contributi dei soci fondatori rimane elevata.</p>
+      </div>
+    </div>
+    <div class="metodo-card">
+      <div class="metodo-card-num">02</div>
+      <div class="metodo-card-body">
+        <div class="metodo-card-title">Schema contabile di riferimento</div>
+        <p>Il conto economico &egrave; redatto seguendo la struttura del Codice Civile italiano (art. 2425), adattata alle specificit&agrave; di un ente culturale senza scopo di lucro. Le voci di ricavo sono distinte tra <em>ricavi propri</em> (prestazioni di servizi, attivit&agrave; didattiche, sponsorizzazioni, merchandising) e <em>proventi da contributi</em> (soci, fondazioni, enti pubblici, crowdfunding). I costi sono classificati per natura secondo le categorie 04.01&ndash;04.06.</p>
+      </div>
+    </div>
+    <div class="metodo-card">
+      <div class="metodo-card-num">03</div>
+      <div class="metodo-card-body">
+        <div class="metodo-card-title">Ipotesi sui ricavi propri</div>
+        <p>Le attivit&agrave; didattiche e i laboratori sono attualmente modellati a titolo gratuito (nessun ricavo da ingresso), mentre i ricavi propri derivano da vendita di merchandising, in crescita costante, e da ricavi da servizi di comunicazione/sponsorizzazioni, stimati sulla base di accordi in corso di negoziazione con soggetti dell&rsquo;ecosistema della finanza etica e attesi a partire dal 2029. L&rsquo;autonomia finanziaria (ricavi propri su totale entrate) resta comunque contenuta, sotto il 10% per l&rsquo;intero quinquennio.</p>
+      </div>
+    </div>
+    <div class="metodo-card">
+      <div class="metodo-card-num">04</div>
+      <div class="metodo-card-body">
+        <div class="metodo-card-title">Ipotesi sui contributi</div>
+        <p>I contributi di Banca Popolare Etica e Fondazione Finanza Etica restano le principali fonti di finanziamento, con importi variabili anno su anno (componente cash e in kind) sulla base degli accordi in essere; Etica SGR non risulta al momento tra i sostenitori attivi. I contributi pubblici (Regione, Comune, enti pubblici) e le quote da bandi europei e partnership sono modellati con alternanza pluriennale, riflettendo la ciclicit&agrave; tipica dei finanziamenti a progetto.</p>
+      </div>
+    </div>
+    <div class="metodo-card">
+      <div class="metodo-card-num">05</div>
+      <div class="metodo-card-body">
+        <div class="metodo-card-title">Ipotesi sui costi</div>
+        <p>I costi del personale sono calcolati sulla base delle figure previste (personale organizzativo e project management), con le ritenute fiscali (IRPEF) esplicitate separatamente; la custodia del Museo &egrave; oggi affidata a volontari, remunerati con un rimborso forfettario anzich&eacute; da personale dipendente. Gli ammortamenti (&euro; 15.200 annui costanti) riflettono gli investimenti iniziali in allestimenti e attrezzature. I costi per servizi includono le attivit&agrave; formative esterne e l&rsquo;archivio, oltre a spese di pubblicit&agrave; e marketing in crescita.</p>
+      </div>
+    </div>
+    <div class="metodo-card">
+      <div class="metodo-card-num">06</div>
+      <div class="metodo-card-body">
+        <div class="metodo-card-title">Indicatori di sostenibilit&agrave; monitorati</div>
+        <p>Il piano &egrave; valutato attraverso quattro indicatori chiave: <strong>autonomia finanziaria</strong> (quota dei ricavi propri sul totale entrate, ancora molto contenuta e sotto il 10% per tutto il quinquennio), <strong>margine operativo</strong> (proxy EBITDA su totale entrate), <strong>incidenza del costo del personale</strong> (in crescita, dal 37% del 2027 al 52% del 2031) e <strong>dipendenza da contributi</strong> (oltre il 91% dei costi operativi in ogni anno del piano). Il conto economico registra un utile in tutti e cinque gli anni, tra un minimo di +&euro; 1.007 (2028) e un massimo di +&euro; 1.885 (2027).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-row cols-2" style="margin-top:8px">
+    <div class="chart-card">
+      <div class="chart-title">Ricavi vs Costi</div>
+      <div class="chart-sub">Confronto pluriennale (&euro;)</div>
+      <canvas id="ch-ricavi-costi" height="220"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Utile / Perdita</div>
+      <div class="chart-sub">Risultato netto per anno (&euro;)</div>
+      <canvas id="ch-utile" height="220"></canvas>
+    </div>
+  </div>
+  <div class="chart-row cols-2">
+    <div class="chart-card">
+      <div class="chart-title">Composizione Ricavi</div>
+      <div class="chart-sub">Anno base 2027 &mdash; ripartizione per macro-area</div>
+      <div style="max-width:300px;margin:0 auto"><canvas id="ch-donut-ricavi" height="250"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Composizione Costi</div>
+      <div class="chart-sub">Anno base 2027 &mdash; ripartizione per categoria</div>
+      <div style="max-width:300px;margin:0 auto"><canvas id="ch-donut-costi" height="250"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- RICAVI -->
+<section class="section" id="sec-ricavi">
+  <div class="chart-row cols-1">
+    <div class="chart-card">
+      <div class="chart-title">Evoluzione Ricavi 2027–2031</div>
+      <div class="chart-sub">Ricavi propri e contributi — andamento pluriennale (€)</div>
+      <canvas id="ch-ricavi-stack" height="250"></canvas>
+    </div>
+  </div>
+  <div class="chart-row cols-2">
+    <div class="chart-card">
+      <div class="chart-title">Fonti di Contribuzione 2027</div>
+      <div class="chart-sub">Principali soggetti erogatori (€)</div>
+      <canvas id="ch-contributi" height="260"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Ricavi Propri da Servizi</div>
+      <div class="chart-sub">Dettaglio per tipologia 2027–2031 (€) — attività didattiche e laboratori attualmente gratuiti</div>
+      <canvas id="ch-servizi" height="260"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- COSTI -->
+<section class="section" id="sec-costi">
+  <div class="chart-row cols-1">
+    <div class="chart-card">
+      <div class="chart-title">Struttura dei Costi 2027–2031</div>
+      <div class="chart-sub">Costi operativi per categoria (€)</div>
+      <canvas id="ch-costi-stack" height="270"></canvas>
+    </div>
+  </div>
+  <div class="chart-row cols-2">
+    <div class="chart-card">
+      <div class="chart-title">Incidenza Costo del Personale</div>
+      <div class="chart-sub">% sul totale costi operativi anno per anno</div>
+      <canvas id="ch-personale-pct" height="240"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Costi Fissi vs Variabili (2027)</div>
+      <div class="chart-sub">Stima componenti — anno base</div>
+      <div style="max-width:270px;margin:0 auto"><canvas id="ch-fissi-var" height="240"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- INDICATORI -->
+<section class="section" id="sec-indicatori">
+  <div class="year-bar" id="ybar-indicatori"></div>
+  <div class="kpi-grid" id="kpi-grid"></div>
+  <div class="chart-row cols-2" style="margin-bottom:20px">
+    <div class="chart-card">
+      <div class="chart-title">Autonomia Finanziaria</div>
+      <div class="chart-sub">% ricavi propri su totale entrate</div>
+      <canvas id="ch-autonomia" height="220"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Margine Operativo (proxy EBITDA)</div>
+      <div class="chart-sub">Risultato ante ammortamenti su totale entrate</div>
+      <canvas id="ch-margine" height="220"></canvas>
+    </div>
+  </div>
+  <div class="ind-grid" id="ind-grid"></div>
+</section>
+
+<!-- ATTIVITA -->
+<section class="section" id="sec-attivita">
+  <div class="sec-hero">
+    <div>
+      <div class="sec-hero-title">Attività del Museo</div>
+      <div class="sec-hero-sub">Visitatori, incontri formativi e visite didattiche 2027–2031</div>
+    </div>
+    <div class="sec-hero-kpis">
+      <div class="sec-kpi"><div class="sec-kpi-val">7.163</div><div class="sec-kpi-lbl">Visitatori totali 5 anni</div></div>
+      <div class="sec-kpi"><div class="sec-kpi-val">423</div><div class="sec-kpi-lbl">Incontri formativi tot.</div></div>
+      <div class="sec-kpi"><div class="sec-kpi-val">561</div><div class="sec-kpi-lbl">Visite didattiche tot.</div></div>
+    </div>
+  </div>
+
+  <div class="att-kpi-grid">
+    <div class="att-kpi">
+      <div class="att-kpi-lbl">Visitatori annuali</div>
+      <div class="att-kpi-vals" id="att-visitatori"></div>
+    </div>
+    <div class="att-kpi">
+      <div class="att-kpi-lbl">Incontri formativi</div>
+      <div class="att-kpi-vals" id="att-incontri"></div>
+    </div>
+    <div class="att-kpi">
+      <div class="att-kpi-lbl">Visite didattiche</div>
+      <div class="att-kpi-vals" id="att-visite"></div>
+    </div>
+  </div>
+
+  <div class="chart-row cols-2">
+    <div class="chart-card">
+      <div class="chart-title">Crescita dei visitatori</div>
+      <div class="chart-sub">Totale visitatori annuali 2027–2031</div>
+      <canvas id="ch-visitatori" height="220"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Attività educative</div>
+      <div class="chart-sub">Incontri formativi e visite didattiche per anno</div>
+      <canvas id="ch-attivita-edu" height="220"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-row cols-1">
+    <div class="chart-card">
+      <div class="chart-title">Ricavi da attività vs costi educativi</div>
+      <div class="chart-sub">Confronto tra ricavi da servizi propri e costi per programmi educativi e formativi (€)</div>
+      <canvas id="ch-att-ricavi-costi" height="200"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- PERSONALE -->
+<section class="section" id="sec-personale">
+  <div class="sec-hero">
+    <div>
+      <div class="sec-hero-title">Personale</div>
+      <div class="sec-hero-sub">Struttura organizzativa, FTE e costi per figura 2027–2031</div>
+    </div>
+    <div class="sec-hero-kpis">
+      <div class="sec-kpi"><div class="sec-kpi-val">0,4→0,9</div><div class="sec-kpi-lbl">FTE totali (2027→2031)</div></div>
+      <div class="sec-kpi"><div class="sec-kpi-val">2</div><div class="sec-kpi-lbl">Figure professionali</div></div>
+      <div class="sec-kpi"><div class="sec-kpi-val">5-6</div><div class="sec-kpi-lbl">Volontari custodia</div></div>
+    </div>
+  </div>
+
+  <div class="fte-grid">
+    <div class="fte-card org">
+      <div class="fte-role">Personale organizzativo</div>
+      <div class="fte-years" id="fte-org"></div>
+    </div>
+    <div class="fte-card amm">
+      <div class="fte-role">Project Management</div>
+      <div class="fte-years" id="fte-amm"></div>
+    </div>
+    <div class="fte-card tot">
+      <div class="fte-role">Totale FTE</div>
+      <div class="fte-years" id="fte-tot"></div>
+    </div>
+  </div>
+  <div class="chart-sub" style="margin:-10px 0 22px">Stima equivalente a tempo pieno su base 1.740 ore annue. La custodia del Museo &egrave; oggi affidata a volontari (5&ndash;6 persone), remunerati con un rimborso forfettario, non incluso tra i costi del personale dipendente.</div>
+
+  <div class="chart-row cols-2">
+    <div class="chart-card">
+      <div class="chart-title">Costo del personale per figura</div>
+      <div class="chart-sub">Costo lordo annuo per ruolo (€) — inclusi oneri e IRPEF proporzionali</div>
+      <canvas id="ch-costo-figura" height="250"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Evoluzione FTE 2027–2031</div>
+      <div class="chart-sub">Unità equivalenti a tempo pieno per figura</div>
+      <canvas id="ch-fte-evoluzione" height="250"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-row cols-1">
+    <div class="chart-card">
+      <div class="chart-title">Costo totale del personale</div>
+      <div class="chart-sub">Stipendi netti e ritenute IRPEF — composizione annua (€)</div>
+      <canvas id="ch-personale-stack" height="210"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- CONTO ECONOMICO -->
+<section class="section" id="sec-conto">
+  <div class="table-card">
+    <div class="chart-title" style="margin-bottom:4px">Conto Economico Pluriennale</div>
+    <div class="chart-sub" style="margin-bottom:12px">Importi in € — anni 2027–2031 · Clicca su <strong>+</strong> per espandere le voci</div>
+    <div class="pivot-toolbar" id="pivot-toolbar"></div>
+    <table class="ce" id="ce-table"></table>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="footer-left">
+    <strong>Museo della Finanza Etica</strong> · Piano Economico Previsionale 2027–2031<br>
+    Documento riservato · Versione 2.0 · Luglio 2026
+  </div>
+  <div class="footer-right">
+    A cura di <strong>Dott. Giulio Stumpo</strong><br>
+    <a href="https://www.livingnet.eu" target="_blank">Liv.in.g. s.r.l. impresa sociale</a> · www.livingnet.eu
+  </div>
+</footer>
+
+<script>
+const anni = [2027, 2028, 2029, 2030, 2031];
+
+const D = {
+  valoreProduzione: [108646, 118967, 124310, 136946, 163105],
+  ricaviPropri:     [725, 975, 8255, 11965, 15670],
+  contributi:       [107921, 117992, 116055, 124981, 147435],
+  costiTotali:      [106261, 117460, 122078, 134822, 161527],
+  costiServizi:     [41972, 48897, 49328, 49765, 50209],
+  costiPersonale:   [39539, 41515, 45551, 57704, 83810],
+  ammortamenti:     [15200, 15200, 15200, 15200, 15200],
+  materiePrime:     [300, 304, 309, 314, 318],
+  godimentoBeni:    [9250, 11244, 11390, 11539, 11689],
+  oneriDiversi:     [0, 300, 300, 300, 300],
+  imposte:          [500, 500, 500, 500, 500],
+  utilePerdita:     [1885, 1007, 1732, 1624, 1078],
+  serviziDidattici: [0, 0, 0, 0, 0],
+  serviziLaboratori:[0, 0, 0, 0, 0],
+  sponsorizzazioni: [0, 0, 7200, 10800, 14400],
+  merchandising:    [725, 975, 1055, 1165, 1270],
+  // personale
+  fteOrg:   [0.2, 0.2, 0.3, 0.4, 0.4],
+  fteAmm:   [0.3, 0.2, 0.2, 0.1, 0.4],
+  fteTot:   [0.4, 0.4, 0.5, 0.6, 0.9],
+  costOrg:  [17454, 23362, 28770, 43802, 44459],
+  costAmm:  [21545, 17230, 15855, 12972, 38013],
+  stipendi: [38999, 40592, 44625, 56774, 82472],
+  oneriSoc: [0, 0, 0, 0, 0],
+  irpef:    [540,  923, 927, 930, 1337],
+  // attività
+  incontri:   [35, 96, 96, 96, 96],
+  visite:     [35, 90, 144, 144, 144],
+  visitatori: [1046, 1401, 1578, 1778, 2003],
+};
+
+const contribuenti2027 = {
+  'Fondazione Finanza Etica': 54767,
+  'Banca Popolare Etica':     45954,
+  'Comune':                    5000,
+  'Crowdfunding':              2200,
+};
+
+// Palette blu/giallo Banca Etica
+const C = {
+  blu:       '#003366',
+  bluMed:    '#004c99',
+  bluLight:  '#0066cc',
+  bluPale:   '#6699cc',
+  bluFade:   'rgba(0,76,153,.15)',
+  giallo:    '#f5c800',
+  gialloMed: '#e6b800',
+  gialloL:   'rgba(245,200,0,.3)',
+  rosso:     '#c0392b',
+  grigio:    '#8a9eb5',
+};
+
+Chart.defaults.font.family = 'Montserrat';
+Chart.defaults.font.size   = 11;
+Chart.defaults.color       = '#4a5a6b';
+
+let selYear = 0;
+
+function fmt(v, d=0) {
+  if (v === null || isNaN(v)) return '—';
+  return new Intl.NumberFormat('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+}
+
+function buildYearBar() {
+  const bar = document.getElementById('ybar-indicatori');
+  bar.innerHTML = '<span>Anno:</span>';
+  anni.forEach((a, i) => {
+    const b = document.createElement('button');
+    b.className = 'yr-btn' + (i === selYear ? ' active' : '');
+    b.textContent = a;
+    b.onclick = () => { selYear = i; refreshDynamic(); };
+    bar.appendChild(b);
+  });
+}
+
+function refreshDynamic() {
+  document.querySelectorAll('.yr-btn').forEach((b,i) => b.classList.toggle('active', i===selYear));
+  buildKPI();
+  updateDonutRicavi();
+  updateDonutCosti();
+  buildIndicatoriGrid();
+}
+
+function buildKPI() {
+  const i = selYear;
+  const u = D.utilePerdita[i];
+  const prev = i > 0 ? D.valoreProduzione[i-1] : null;
+  const deltaR = prev ? ((D.valoreProduzione[i]-prev)/prev*100) : null;
+  const aut = (D.ricaviPropri[i]/D.valoreProduzione[i]*100).toFixed(1);
+  const incP = (D.costiPersonale[i]/D.costiTotali[i]*100).toFixed(1);
+
+  const cards = [
+    { label:'Valore della produzione', value: fmt(D.valoreProduzione[i])+' €', sub: anni[i],
+      delta: deltaR!==null ? (deltaR>=0?'▲':'▼')+' '+Math.abs(deltaR).toFixed(1)+'% vs '+anni[i-1] : null,
+      pos: deltaR>=0, cls:'' },
+    { label:'Ricavi propri', value: fmt(D.ricaviPropri[i])+' €', sub:'Servizi e sponsorizzazioni', cls:'accent' },
+    { label:'Contributi',    value: fmt(D.contributi[i])+' €',   sub:'Soci e istituzioni', cls:'' },
+    { label:'Costi operativi', value: fmt(D.costiTotali[i])+' €', sub:'Inclusi ammortamenti', cls:'' },
+    { label: u>=0?'Utile d\'esercizio':'Perdita d\'esercizio',
+      value: (u>=0?'+':'')+fmt(u)+' €', sub: anni[i], cls: u>=0?'dark':'warn' },
+    { label:'Autonomia finanziaria', value: aut+'%', sub:'Ricavi propri / totale entrate', cls:'accent' },
+    { label:'Incidenza personale', value: incP+'%', sub:'Su costi operativi totali', cls:'' },
+  ];
+
+  document.getElementById('kpi-grid').innerHTML = cards.map(c => `
+    <div class="kpi-card ${c.cls}">
+      <div class="kpi-label">${c.label}</div>
+      <div class="kpi-value">${c.value}</div>
+      <div class="kpi-sub">${c.sub}</div>
+      ${c.delta ? `<div class="kpi-delta ${c.pos?'delta-pos':'delta-neg'}">${c.delta}</div>` : ''}
+    </div>`).join('');
+}
+
+// ── GRAFICI STATICI ──
+function buildCharts() {
+  // Ricavi vs Costi
+  new Chart(document.getElementById('ch-ricavi-costi'), {
+    type: 'bar',
+    data: {
+      labels: anni,
+      datasets: [
+        { label:'Ricavi totali', data: D.valoreProduzione, backgroundColor: C.bluMed, borderRadius: 4 },
+        { label:'Costi totali',  data: D.costiTotali,      backgroundColor: C.giallo, borderRadius: 4 },
+      ]
+    },
+    options: { responsive:true, plugins:{ legend:{position:'top'} },
+      scales:{ y:{ ticks:{ callback: v=>fmt(v/1000,0)+'k' }, grid:{color:'#eee'} } } }
+  });
+
+  // Utile/Perdita
+  new Chart(document.getElementById('ch-utile'), {
+    type: 'bar',
+    data: {
+      labels: anni,
+      datasets: [{ label:'Utile / Perdita', data: D.utilePerdita,
+        backgroundColor: D.utilePerdita.map(v => v>=0 ? C.bluLight : C.rosso),
+        borderRadius: 4 }]
+    },
+    options: { responsive:true, plugins:{ legend:{display:false} },
+      scales:{ y:{ ticks:{ callback: v=>fmt(v/1000,1)+'k' }, grid:{color:'#eee'} } } }
+  });
+
+  // Ricavi stack (area)
+  new Chart(document.getElementById('ch-ricavi-stack'), {
+    type: 'line',
+    data: {
+      labels: anni,
+      datasets: [
+        { label:'Contributi', data: D.contributi,
+          fill:true, backgroundColor:'rgba(245,200,0,.2)', borderColor: C.gialloMed,
+          borderWidth:2.5, tension:.35, pointRadius:5, pointBackgroundColor: C.gialloMed },
+        { label:'Ricavi propri', data: D.ricaviPropri,
+          fill:true, backgroundColor: C.bluFade, borderColor: C.bluMed,
+          borderWidth:2.5, tension:.35, pointRadius:5, pointBackgroundColor: C.bluMed },
+      ]
+    },
+    options: { responsive:true, plugins:{ legend:{position:'top'} },
+      scales:{ y:{ ticks:{ callback: v=>fmt(v/1000,0)+'k' }, grid:{color:'#eee'} } } }
+  });
+
+  // Contribuenti 2027
+  const sorted = Object.entries(contribuenti2027).sort((a,b)=>b[1]-a[1]);
+  new Chart(document.getElementById('ch-contributi'), {
+    type: 'bar',
+    data: {
+      labels: sorted.map(([k])=>k),
+      datasets: [{ label:'€ 2027', data: sorted.map(([,v])=>v),
+        backgroundColor: [C.blu,C.bluMed,C.bluLight,C.bluPale,C.giallo,C.gialloMed,'#8a9eb5','#b0c0d4'],
+        borderRadius: 4 }]
+    },
+    options: { indexAxis:'y', responsive:true, plugins:{ legend:{display:false} },
+      scales:{ x:{ ticks:{ callback: v=>fmt(v/1000,0)+'k' }, grid:{color:'#eee'} },
+               y:{ ticks:{ font:{size:10} } } } }
+  });
+
+  // Servizi per anno
+  new Chart(document.getElementById('ch-servizi'), {
+    type: 'bar',
+    data: {
+      labels: anni,
+      datasets: [
+        { label:'Servizi di comunicazione', data: D.sponsorizzazioni, backgroundColor: C.blu,   borderRadius:3 },
+        { label:'Merchandising',            data: D.merchandising,    backgroundColor: C.giallo, borderRadius:3 },
+      ]
+    },
+    options: { responsive:true, plugins:{ legend:{position:'top', labels:{font:{size:10}}} },
+      scales:{ x:{stacked:true}, y:{stacked:true, ticks:{ callback: v=>fmt(v/1000,1)+'k' }, grid:{color:'#eee'} } } }
+  });
+
+  // Costi stacked
+  new Chart(document.getElementById('ch-costi-stack'), {
+    type: 'bar',
+    data: {
+      labels: anni,
+      datasets: [
+        { label:'Personale',    data: D.costiPersonale, backgroundColor: C.blu,     borderRadius:3 },
+        { label:'Servizi',      data: D.costiServizi,   backgroundColor: C.bluMed,  borderRadius:3 },
+        { label:'Ammortamenti', data: D.ammortamenti,   backgroundColor: C.giallo,  borderRadius:3 },
+        { label:'Altro',        data: anni.map((_,i)=>D.materiePrime[i]+D.godimentoBeni[i]+D.oneriDiversi[i]),
+          backgroundColor: C.grigio, borderRadius:3 },
+      ]
+    },
+    options: { responsive:true, plugins:{ legend:{position:'top'} },
+      scales:{ x:{stacked:true}, y:{stacked:true, ticks:{ callback: v=>fmt(v/1000,0)+'k' }, grid:{color:'#eee'} } } }
+  });
+
+  // % Personale
+  const pctP = anni.map((_,i)=>parseFloat((D.costiPersonale[i]/D.costiTotali[i]*100).toFixed(1)));
+  new Chart(document.getElementById('ch-personale-pct'), {
+    type: 'line',
+    data: {
+      labels: anni,
+      datasets: [{ label:'% costo personale', data: pctP,
+        borderColor: C.blu, backgroundColor: C.bluFade,
+        fill:true, tension:.3, pointRadius:5, pointBackgroundColor: C.blu }]
+    },
+    options: { responsive:true, plugins:{ legend:{display:false} },
+      scales:{ y:{ min:30, max:45, ticks:{ callback: v=>v+'%' }, grid:{color:'#eee'} } } }
+  });
+
+  // Fissi vs Variabili
+  new Chart(document.getElementById('ch-fissi-var'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Costi fissi', 'Costi variabili'],
+      datasets: [{ data:[69689,41972], backgroundColor:[C.blu, C.giallo], borderWidth:2, borderColor:'#fff' }]
+    },
+    options: { responsive:true, plugins:{ legend:{position:'bottom'},
+      tooltip:{ callbacks:{ label: ctx=>' '+fmt(ctx.parsed)+' €' } } } }
+  });
+
+  // Autonomia
+  const aut = anni.map((_,i)=>parseFloat((D.ricaviPropri[i]/D.valoreProduzione[i]*100).toFixed(1)));
+  new Chart(document.getElementById('ch-autonomia'), {
+    type: 'bar',
+    data: {
+      labels: anni,
+      datasets: [{ label:'% Autonomia', data: aut,
+        backgroundColor: aut.map(v => v>=20 ? C.bluMed : C.gialloMed),
+        borderRadius:4 }]
+    },
+    options: { responsive:true, plugins:{ legend:{display:false} },
+      scales:{ y:{ min:0, max:35, ticks:{ callback: v=>v+'%' }, grid:{color:'#eee'} } } }
+  });
+
+  // Margine
+  const ebitda = anni.map((_,i)=>D.utilePerdita[i]+D.ammortamenti[i]);
+  const marg   = anni.map((_,i)=>parseFloat((ebitda[i]/D.valoreProduzione[i]*100).toFixed(1)));
+  new Chart(document.getElementById('ch-margine'), {
+    type: 'line',
+    data: {
+      labels: anni,
+      datasets: [{ label:'% Margine', data: marg,
+        borderColor: C.bluLight, backgroundColor: C.bluFade,
+        fill:true, tension:.3, pointRadius:5, pointBackgroundColor: C.bluLight }]
+    },
+    options: { responsive:true, plugins:{ legend:{display:false} },
+      scales:{ y:{ ticks:{ callback: v=>v+'%' }, grid:{color:'#eee'} } } }
+  });
+}
+
+let donutRicavi = null, donutCosti = null;
+
+function updateDonutRicavi() {
+  const i = selYear;
+  const data = [D.ricaviPropri[i], D.contributi[i]];
+  if (donutRicavi) { donutRicavi.data.datasets[0].data = data; donutRicavi.update(); return; }
+  donutRicavi = new Chart(document.getElementById('ch-donut-ricavi'), {
+    type:'doughnut',
+    data:{ labels:['Ricavi propri','Contributi'],
+      datasets:[{ data, backgroundColor:[C.bluMed,C.giallo], borderWidth:2, borderColor:'#fff' }] },
+    options:{ responsive:true, plugins:{ legend:{position:'bottom'},
+      tooltip:{ callbacks:{ label: ctx=>' '+fmt(ctx.parsed)+' €' } } } }
+  });
+}
+
+function updateDonutCosti() {
+  const i = selYear;
+  const data = [D.costiServizi[i],D.costiPersonale[i],D.ammortamenti[i],
+                D.materiePrime[i],D.godimentoBeni[i],D.oneriDiversi[i]];
+  if (donutCosti) { donutCosti.data.datasets[0].data = data; donutCosti.update(); return; }
+  donutCosti = new Chart(document.getElementById('ch-donut-costi'), {
+    type:'doughnut',
+    data:{ labels:['Servizi','Personale','Ammortamenti','Materie prime','Noleggi/Licenze','Oneri diversi'],
+      datasets:[{ data, backgroundColor:[C.blu,C.bluMed,C.giallo,C.gialloMed,C.bluPale,C.grigio],
+        borderWidth:2, borderColor:'#fff' }] },
+    options:{ responsive:true, plugins:{ legend:{position:'bottom', labels:{font:{size:10},boxWidth:12}},
+      tooltip:{ callbacks:{ label: ctx=>' '+fmt(ctx.parsed)+' €' } } } }
+  });
+}
+
+function buildIndicatoriGrid() {
+  const indData = anni.map((_,i)=>({
+    aut:  D.ricaviPropri[i]/D.valoreProduzione[i]*100,
+    marg: (D.utilePerdita[i]+D.ammortamenti[i])/D.valoreProduzione[i]*100,
+    pctP: D.costiPersonale[i]/D.costiTotali[i]*100,
+    covC: D.contributi[i]/D.costiTotali[i]*100,
+  }));
+
+  const indicatori = [
+    { name:'Autonomia finanziaria',    key:'aut',  max:35,  unit:'%', good: v=>v>=15,  warn:false },
+    { name:'Margine operativo',         key:'marg', max:30,  unit:'%', good: v=>v>=10,  warn:false },
+    { name:'Incidenza costo personale', key:'pctP', max:50,  unit:'%', good: v=>v<=42,  warn:true  },
+    { name:'Dipendenza da contributi',  key:'covC', max:100, unit:'%', good: v=>v<=82,  warn:true  },
+  ];
+
+  document.getElementById('ind-grid').innerHTML = indicatori.map(ind => {
+    const bars = anni.map((a,i)=>{
+      const v = indData[i][ind.key];
+      const pct = Math.min(Math.max(v/ind.max*100,0),100);
+      const cls = ind.good(v) ? '' : (ind.warn ? 'warn' : 'gold');
+      return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+        <span style="width:32px;font-size:10px;font-weight:700;color:#4a5a6b">${a}</span>
+        <div class="ind-bar-track" style="flex:1">
+          <div class="ind-bar-fill ${cls}" style="width:${pct}%"></div>
+        </div>
+        <span class="ind-val" style="width:44px;text-align:right;font-size:11px">${v.toFixed(1)}${ind.unit}</span>
+      </div>`;
+    }).join('');
+    return `<div class="ind-card"><div class="ind-name">${ind.name}</div>${bars}</div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════
+// PIVOT TABLE — struttura gerarchica completa
+// ═══════════════════════════════════════════════
+const pivotTree = [
+  { id:'03', label:'03 · Valore della Produzione', lvl:0, data:[108646,118967,124310,136946,163105], children:[
+    { id:'03.01', label:'03.01 · Ricavi da vendite e prestazioni', lvl:1, data:[725,975,8255,11965,15670], children:[
+      { id:'03.01.A', label:'Ricavi da servizi (attualmente gratuiti)', lvl:2, data:[0,0,0,0,0], children:[
+        { id:'03.01.A1', label:'Attività didattiche',          lvl:3, data:[0,0,0,0,0] },
+        { id:'03.01.A2', label:'Organizzazione di laboratori', lvl:3, data:[0,0,0,0,0] },
+      ]},
+      { id:'03.01.B', label:'Ricavi da servizi di comunicazione', lvl:2, data:[0,0,7200,10800,14400], children:[
+        { id:'03.01.B1', label:'Sponsorizzazioni', lvl:3, data:[0,0,7200,10800,14400] },
+      ]},
+      { id:'03.01.C', label:'Ricavi da vendita di beni', lvl:2, data:[725,975,1055,1165,1270], children:[
+        { id:'03.01.C1', label:'Merchandising', lvl:3, data:[725,975,1055,1165,1270] },
+      ]},
+    ]},
+    { id:'03.02', label:'03.02 · Altri ricavi e proventi', lvl:1, data:[107921,117992,116055,124981,147435], children:[
+      { id:'03.02.A', label:'Contributi in conto esercizio', lvl:2, data:[107921,117992,116055,124981,147435], children:[
+        { id:'03.02.A1', label:'Fondazione Finanza Etica', lvl:3, data:[54767,56476,55439,52900,78291] },
+        { id:'03.02.A2', label:'Banca Popolare Etica',     lvl:3, data:[45954,40877,43976,49441,35504] },
+        { id:'03.02.A3', label:'Comune',                   lvl:3, data:[5000,5000,5000,5000,5000] },
+        { id:'03.02.A4', label:'Crowdfunding',             lvl:3, data:[2200,2640,2640,2640,2640] },
+        { id:'03.02.A5', label:"Enti pubblici (Ministeri, ABI, Banca d'Italia, ecc.)", lvl:3, data:[0,0,5000,5000,5000] },
+        { id:'03.02.A6', label:'Etica SGR',                lvl:3, data:[0,0,0,0,0] },
+        { id:'03.02.A7', label:'Partnership (Fondazioni, Imprese, ecc.)', lvl:3, data:[0,3000,4000,5000,6000] },
+        { id:'03.02.A8', label:'Regione',                  lvl:3, data:[0,0,0,5000,5000] },
+        { id:'03.02.A9', label:'Unione Europea',           lvl:3, data:[0,10000,0,0,10000] },
+      ]},
+    ]},
+  ]},
+  { id:'04', label:'04 · Costi della Produzione', lvl:0, data:[-106261,-117460,-122078,-134822,-161527], children:[
+    { id:'04.01', label:'04.01 · Materie prime', lvl:1, data:[-300,-304,-309,-314,-318], children:[
+      { id:'04.01.A', label:'Acquisti', lvl:2, data:[-300,-304,-309,-314,-318], children:[
+        { id:'04.01.A1', label:'Cancelleria e materiali', lvl:3, data:[-300,-304,-309,-314,-318] },
+      ]},
+    ]},
+    { id:'04.02', label:'04.02 · Costi per servizi', lvl:1, data:[-41972,-48897,-49328,-49765,-50209], children:[
+      { id:'04.02.A', label:'Servizi esterni', lvl:2, data:[-17600,-18272,-18345,-18419,-18495], children:[
+        { id:'04.02.A1', label:'Archivio',                   lvl:3, data:[-5000,-5000,-5000,-5000,-5000] },
+        { id:'04.02.A2', label:'Attività formative',         lvl:3, data:[-1200,-1218,-1236,-1255,-1274] },
+        { id:'04.02.A3', label:'Consulenza del lavoro',      lvl:3, data:[-1000,-1000,-1000,-1000,-1000] },
+        { id:'04.02.A4', label:'Consulenza fiscale',         lvl:3, data:[-2400,-2400,-2400,-2400,-2400] },
+        { id:'04.02.A5', label:'Monitoraggio e valutazione', lvl:3, data:[-5000,-5000,-5000,-5000,-5000] },
+        { id:'04.02.A6', label:'Servizi web',                lvl:3, data:[-3000,-3654,-3709,-3764,-3821] },
+      ]},
+      { id:'04.02.B', label:'Spese pubblicità e marketing', lvl:2, data:[-12100,-15910,-16062,-16217,-16374], children:[
+        { id:'04.02.B1', label:'Mostre ed eventi',      lvl:3, data:[-10000,-10150,-10302,-10457,-10614] },
+        { id:'04.02.B2', label:'Social Media Manager',  lvl:3, data:[-1750,-4800,-4800,-4800,-4800] },
+        { id:'04.02.B3', label:'Stampe',                lvl:3, data:[-350,-960,-960,-960,-960] },
+      ]},
+      { id:'04.02.C', label:'Spese postali, telefoniche, connettività', lvl:2, data:[-800,-974,-989,-1004,-1019], children:[
+        { id:'04.02.C1', label:'Telefonia fissa e mobile', lvl:3, data:[-400,-487,-495,-502,-509] },
+        { id:'04.02.C2', label:'Internet',                 lvl:3, data:[-300,-365,-371,-376,-382] },
+        { id:'04.02.C3', label:'Spese postali',            lvl:3, data:[-100,-122,-124,-125,-127] },
+      ]},
+      { id:'04.02.D', label:'Utenze', lvl:2, data:[-3000,-3654,-3709,-3764,-3821], children:[
+        { id:'04.02.D1', label:'Energia elettrica', lvl:3, data:[-2000,-2436,-2473,-2510,-2547] },
+        { id:'04.02.D2', label:'Acqua',             lvl:3, data:[-1000,-1218,-1236,-1255,-1274] },
+      ]},
+      { id:'04.02.E', label:'Spese generali', lvl:2, data:[-8472,-10086,-10223,-10361,-10501], children:[
+        { id:'04.02.E1', label:'Manutenzione ordinaria',             lvl:3, data:[-4000,-4872,-4945,-5019,-5095] },
+        { id:'04.02.E2', label:'Pulizie',                            lvl:3, data:[-2500,-3045,-3091,-3137,-3184] },
+        { id:'04.02.E3', label:'Altre spese',                        lvl:3, data:[-1000,-1000,-1000,-1000,-1000] },
+        { id:'04.02.E4', label:'Rimborsi a volontari per custodia',  lvl:3, data:[-972,-1169,-1187,-1205,-1223] },
+      ]},
+    ]},
+    { id:'04.03', label:'04.03 · Costi per godimento di beni di terzi', lvl:1, data:[-9250,-11244,-11390,-11539,-11689], children:[
+      { id:'04.03.A', label:'Noleggi', lvl:2, data:[-1250,-1500,-1500,-1500,-1500], children:[
+        { id:'04.03.A1', label:'Noleggi di attrezzature', lvl:3, data:[-1250,-1500,-1500,-1500,-1500] },
+      ]},
+      { id:'04.03.B', label:'Licenze', lvl:2, data:[-8000,-9744,-9890,-10039,-10189], children:[
+        { id:'04.03.B1', label:'Licenze software e abbonamenti', lvl:3, data:[-8000,-9744,-9890,-10039,-10189] },
+      ]},
+    ]},
+    { id:'04.04', label:'04.04 · Costi per il personale', lvl:1, data:[-39539,-41515,-45551,-57704,-83810], children:[
+      { id:'04.04.A', label:'Salari e stipendi', lvl:2, data:[-39539,-41515,-45551,-57704,-83810], children:[
+        { id:'04.04.A1', label:'Personale organizzativo', lvl:3, data:[-17454,-23362,-28770,-43802,-44459] },
+        { id:'04.04.A2', label:'Project Management',      lvl:3, data:[-21545,-17230,-15855,-12972,-38013] },
+        { id:'04.04.A3', label:'IRPEF (ritenute)',        lvl:3, data:[-540,-923,-927,-930,-1337] },
+      ]},
+    ]},
+    { id:'04.05', label:'04.05 · Ammortamenti e svalutazioni', lvl:1, data:[-15200,-15200,-15200,-15200,-15200], children:[
+      { id:'04.05.A', label:'Ammortamento immobilizzazioni', lvl:2, data:[-15200,-15200,-15200,-15200,-15200], children:[
+        { id:'04.05.A1', label:'Immobilizzazioni materiali e immateriali', lvl:3, data:[-15200,-15200,-15200,-15200,-15200] },
+      ]},
+    ]},
+    { id:'04.06', label:'04.06 · Oneri diversi di gestione', lvl:1, data:[0,-300,-300,-300,-300], children:[
+      { id:'04.06.A', label:'Spese legali e assicurative', lvl:2, data:[0,-300,-300,-300,-300], children:[
+        { id:'04.06.A1', label:'Spese assicurative', lvl:3, data:[0,-300,-300,-300,-300] },
+      ]},
+    ]},
+  ]},
+  { id:'07', label:'07 · Imposte (TARI)', lvl:0, data:[-500,-500,-500,-500,-500], children:[
+    { id:'07.01', label:'07.01 · Imposte correnti', lvl:1, data:[-500,-500,-500,-500,-500], children:[
+      { id:'07.01.A', label:'TARI', lvl:2, data:[-500,-500,-500,-500,-500], children:[
+        { id:'07.01.A1', label:'Tassa rifiuti', lvl:3, data:[-500,-500,-500,-500,-500] },
+      ]},
+    ]},
+  ]},
+];
+
+// Stato espansione// Stato espansione: set di id aperti
+const openNodes = new Set(['03','04','07']);
+
+function allIds(tree, acc=[]) {
+  tree.forEach(n => { acc.push(n.id); if(n.children) allIds(n.children, acc); });
+  return acc;
+}
+
+function expandAll()   { allIds(pivotTree).forEach(id => openNodes.add(id));    renderPivot(); }
+function collapseAll() { openNodes.clear(); ['03','04','07'].forEach(id=>openNodes.add(id)); renderPivot(); }
+function expandLevel(maxLvl) {
+  openNodes.clear();
+  function walk(nodes) { nodes.forEach(n => { if(n.lvl < maxLvl) { openNodes.add(n.id); if(n.children) walk(n.children); } }); }
+  walk(pivotTree);
+  renderPivot();
+}
+
+function toggleNode(id) {
+  if (openNodes.has(id)) openNodes.delete(id); else openNodes.add(id);
+  renderPivot();
+}
+
+function fmtCell(v) {
+  if (v === null || v === undefined) return '—';
+  const neg = v < 0;
+  const abs = fmt(Math.abs(v));
+  return neg ? `<span class="neg">(${abs})</span>` : abs;
+}
+
+const indentPx = [0, 18, 36, 54];
+const bgColors = ['var(--blu-pale)','#ddeaf7','var(--grigio-light)','var(--bianco)'];
+const fgColors = ['var(--blu)','var(--grigio-scuro)','var(--grigio-med)','var(--grigio-med)'];
+const fwValues = ['800','700','600','400'];
+const fzValues = ['13px','12.5px','12px','11.5px'];
+
+function renderPivot() {
+  const rows = [];
+
+  function walk(nodes, parentOpen) {
+    nodes.forEach(node => {
+      const visible = parentOpen;
+      const hasChildren = !!(node.children && node.children.length);
+      const isOpen = openNodes.has(node.id);
+      const indent = indentPx[node.lvl];
+
+      const btnHtml = hasChildren
+        ? `<button class="toggle-btn" onclick="toggleNode('${node.id}')" title="${isOpen?'Chiudi':'Espandi'}">${isOpen?'−':'+'}</button>`
+        : `<button class="toggle-btn leaf" tabindex="-1">·</button>`;
+
+      const cells = anni.map((_,i) => `<td style="text-align:right;padding:6px 14px">${fmtCell(node.data[i])}</td>`).join('');
+
+      rows.push(`<tr class="${visible?'':'hidden'}" data-id="${node.id}" style="background:${bgColors[node.lvl]}">
+        <td style="padding:6px 14px 6px ${14+indent}px;color:${fgColors[node.lvl]};font-weight:${fwValues[node.lvl]};font-size:${fzValues[node.lvl]}">
+          <div class="row-label">${btnHtml}${node.label}</div>
+        </td>${cells}
+      </tr>`);
+
+      if (hasChildren) walk(node.children, visible && isOpen);
+    });
+  }
+
+  walk(pivotTree, true);
+
+  const rpi  = anni.map((_,i) => D.valoreProduzione[i] - D.costiTotali[i]);
+  const utile = D.utilePerdita;
+
+  const rpiCells = anni.map((_,i)=>`<td style="text-align:right;padding:6px 14px">${fmtCell(rpi[i])}</td>`).join('');
+  const utCells  = anni.map((_,i)=>`<td style="text-align:right;padding:6px 14px">${fmtCell(utile[i])}</td>`).join('');
+
+  rows.push(`<tr style="background:#ddeaf7;border-top:2px solid var(--blu)">
+    <td style="padding:7px 14px;font-weight:700;font-size:12px;color:var(--grigio-scuro)">Risultato prima delle imposte</td>${rpiCells}
+  </tr>`);
+
+  rows.push(`<tr style="background:var(--blu);color:var(--bianco)">
+    <td style="padding:9px 14px;font-weight:800;font-size:13px;border-radius:0 0 0 6px">UTILE / PERDITA D'ESERCIZIO</td>
+    ${anni.map((_,i)=>`<td style="text-align:right;padding:9px 14px;font-weight:800;font-size:13px${i===anni.length-1?';border-radius:0 0 6px 0':''}">${fmtCell(utile[i])}</td>`).join('')}
+  </tr>`);
+
+  const thead = `<thead><tr>
+    <th style="text-align:left;padding:9px 14px;border-radius:6px 0 0 0;min-width:320px">Voce</th>
+    ${anni.map(a=>`<th style="text-align:right;padding:9px 14px">${a}</th>`).join('')}
+  </tr></thead>`;
+
+  document.getElementById('ce-table').innerHTML = thead + '<tbody>' + rows.join('') + '</tbody>';
+}
+
+function buildCE() {
+  // Toolbar
+  document.getElementById('pivot-toolbar').innerHTML = `
+    <span>Espandi:</span>
+    <button class="pivot-btn" onclick="expandLevel(0)">Livello 1</button>
+    <button class="pivot-btn" onclick="expandLevel(1)">Livello 2</button>
+    <button class="pivot-btn" onclick="expandLevel(2)">Livello 3</button>
+    <button class="pivot-btn" onclick="expandAll()">Tutto</button>
+    <button class="pivot-btn" onclick="collapseAll()">Comprimi</button>
+  `;
+  renderPivot();
+}
+
+
+function buildAttivita() {
+  const yrs = anni;
+  ['att-visitatori','att-incontri','att-visite'].forEach((id,k) => {
+    const arr = [D.visitatori, D.incontri, D.visite][k];
+    document.getElementById(id).innerHTML = yrs.map((a,i) =>
+      `<div class="att-kpi-yr"><div class="att-kpi-v">${fmt(arr[i])}</div><div class="att-kpi-l">${a}</div></div>`
+    ).join('');
+  });
+
+  new Chart(document.getElementById('ch-visitatori'), {
+    type:'bar',
+    data:{ labels:anni, datasets:[{
+      label:'Visitatori', data:D.visitatori,
+      backgroundColor: anni.map((_,i)=> i===0 ? C.gialloMed : C.bluMed),
+      borderRadius:4
+    }]},
+    options:{ responsive:true, plugins:{legend:{display:false}},
+      scales:{ y:{ ticks:{callback:v=>fmt(v)}, grid:{color:'#eee'} } } }
+  });
+
+  new Chart(document.getElementById('ch-attivita-edu'), {
+    type:'bar',
+    data:{ labels:anni, datasets:[
+      { label:'Incontri formativi', data:D.incontri, backgroundColor:C.blu, borderRadius:3 },
+      { label:'Visite didattiche',  data:D.visite,   backgroundColor:C.gialloMed, borderRadius:3 },
+    ]},
+    options:{ responsive:true, plugins:{legend:{position:'top'}},
+      scales:{ x:{stacked:false}, y:{ ticks:{callback:v=>v}, grid:{color:'#eee'} } } }
+  });
+
+  const costiEdu = anni.map((_,i) => Math.abs(D.costiServizi[i]) * 0.38); // stima quota educativa
+  new Chart(document.getElementById('ch-att-ricavi-costi'), {
+    type:'line',
+    data:{ labels:anni, datasets:[
+      { label:'Ricavi propri da servizi', data:D.ricaviPropri,
+        borderColor:C.blu, backgroundColor:C.bluFade, fill:true, tension:.3, pointRadius:4, pointBackgroundColor:C.blu },
+      { label:'Costi programmi educativi (stima)', data:costiEdu,
+        borderColor:C.gialloMed, backgroundColor:'rgba(230,184,0,.15)', fill:true, tension:.3, pointRadius:4, pointBackgroundColor:C.gialloMed },
+    ]},
+    options:{ responsive:true, plugins:{legend:{position:'top'}},
+      scales:{ y:{ ticks:{callback:v=>fmt(v/1000,0)+'k'}, grid:{color:'#eee'} } } }
+  });
+}
+
+function buildPersonale() {
+  const fte = { org:D.fteOrg, amm:D.fteAmm, tot:D.fteTot };
+  Object.entries(fte).forEach(([key,arr]) => {
+    const el = document.getElementById('fte-'+key);
+    if (!el) return;
+    el.innerHTML = anni.map((a,i)=>
+      `<div class="fte-yr"><div class="fte-yr-val">${arr[i].toFixed(1)}</div><div class="fte-yr-lbl">${a}</div></div>`
+    ).join('');
+  });
+
+  new Chart(document.getElementById('ch-costo-figura'), {
+    type:'bar',
+    data:{ labels:anni, datasets:[
+      { label:'Organizzativo',       data:D.costOrg, backgroundColor:C.blu, borderRadius:3 },
+      { label:'Project Management',  data:D.costAmm, backgroundColor:C.bluMed, borderRadius:3 },
+    ]},
+    options:{ responsive:true, plugins:{legend:{position:'top'}},
+      scales:{ y:{ ticks:{callback:v=>fmt(v/1000,0)+'k'}, grid:{color:'#eee'} } } }
+  });
+
+  new Chart(document.getElementById('ch-fte-evoluzione'), {
+    type:'line',
+    data:{ labels:anni, datasets:[
+      { label:'Organizzativo',      data:D.fteOrg, borderColor:C.blu,     tension:.3, pointRadius:5, pointBackgroundColor:C.blu,     fill:false },
+      { label:'Project Management', data:D.fteAmm, borderColor:C.bluMed,  tension:.3, pointRadius:5, pointBackgroundColor:C.bluMed,  fill:false },
+      { label:'Totale',             data:D.fteTot, borderColor:C.grigio,  tension:.3, pointRadius:5, pointBackgroundColor:C.grigio,  fill:false, borderDash:[4,3] },
+    ]},
+    options:{ responsive:true, plugins:{legend:{position:'top'}},
+      scales:{ y:{ min:0, max:1.2, ticks:{callback:v=>v.toFixed(1)+' FTE'}, grid:{color:'#eee'} } } }
+  });
+
+  new Chart(document.getElementById('ch-personale-stack'), {
+    type:'bar',
+    data:{ labels:anni, datasets:[
+      { label:'Stipendi netti', data:D.stipendi, backgroundColor:C.blu, borderRadius:3 },
+      { label:'IRPEF (ritenute)',data:D.irpef,   backgroundColor:C.gialloMed, borderRadius:3 },
+    ]},
+    options:{ responsive:true, plugins:{legend:{position:'top'}},
+      scales:{ x:{stacked:true}, y:{stacked:true, ticks:{callback:v=>fmt(v/1000,0)+'k'}, grid:{color:'#eee'} } } }
+  });
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'indicatori') { buildYearBar(); buildKPI(); buildIndicatoriGrid(); }
+  if (id === 'attivita') buildAttivita();
+  if (id === 'personale') buildPersonale();
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  buildYearBar();
+  buildKPI();
+  buildCharts();
+  updateDonutRicavi();
+  updateDonutCosti();
+  buildIndicatoriGrid();
+  buildCE();
+});
+</script>
+</body>
+</html>
